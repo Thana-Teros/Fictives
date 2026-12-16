@@ -9,12 +9,12 @@
 
 ## Commandes PowerShell
 
-Avec Android SDK 36 / build-tools 36.0.0, JDK 21 et Maven disponibles:
+Depuis la racine de Fictives, activer d’abord les outils partagés dans la session PowerShell. Maven doit aussi être disponible pour `tests/run.ps1`:
 
 ```powershell
-$env:ANDROID_HOME = 'C:\Android\Sdk'
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
-.\build.ps1
+. ..\.Utilitaires\Activer-Android.ps1
+$verificationApk = Join-Path $PWD 'build\Fictives-sdk-check.apk'
+.\build.ps1 -OutputApk $verificationApk
 .\tests\run.ps1
 adb install .\apk\Fictives-test.apk
 ```
