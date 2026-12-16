@@ -7,6 +7,14 @@
 - L’application déjà installée `ch.local.fictives` est restée en version 1.0, versionCode 1; ses heures d’installation et de mise à jour sont identiques avant et après l’essai. Seule la variante distincte a été mise à jour.
 - Archive exacte 0.2.1 vérifiée avant remplacement: SHA-256 `755F4E8966054B34D628BFBA0303595D61842A0E8D10CCB8449F2A1AD777BB60`.
 
+## Version 0.2.3
+
+- Compilation avec le SDK partagé Android 36 / build-tools 36.0.0 et le JDK partagé 21; signature APK v3 vérifiée. Manifeste: `versionCode 5`, `versionName 0.2.3`; APK SHA-256 `1DB6019B8C80B1F56EBFD1F21B5A11E68BB373AF1C56BCA338E075583EF2AEF2`.
+- Tests Robolectric: 5 réussis. Ressources VectorDrawable adaptatives couleur et monochrome compilées avec l’application.
+- Exports couleur, fond, premier plan transparent et monochrome: 1024 × 1024 px; dimensions et transparence vérifiées. Prévisualisations des masques rond/carré arrondi et des rendus 48 × 48 px examinées; le carré d’échantillon reste séparé de la fiole.
+- Aucun APK livré n’a été écrasé avant l’archivage: l’APK 0.2.2 exact a été copié et son empreinte SHA-256 `CE6E56CC9EC7DB7575DFE04FD49BAB041F0F8D4FE4C8CDE5F27ACDAB6E215CD5` correspond à l’archive.
+- Aucun essai sur téléphone effectué pour cette livraison; aucune application installée ou donnée d’appareil n’a été touchée.
+
 ## Commandes PowerShell
 
 Depuis la racine de Fictives, activer d’abord les outils partagés dans la session PowerShell. Maven doit aussi être disponible pour `tests/run.ps1`:

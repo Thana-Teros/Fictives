@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="148" viewBox="0 0 320 148">
+  <rect width="320" height="148" fill="#E8E2DC"/>
+  <defs>
+    <clipPath id="c1"><circle cx="52" cy="50" r="24"/></clipPath>
+    <clipPath id="r1"><rect x="92" y="26" width="48" height="48" rx="11"/></clipPath>
+    <clipPath id="c2"><circle cx="188" cy="50" r="24"/></clipPath>
+    <clipPath id="r2"><rect x="228" y="26" width="48" height="48" rx="11"/></clipPath>
+    <clipPath id="c3"><circle cx="52" cy="112" r="24"/></clipPath>
+    <clipPath id="r3"><rect x="92" y="88" width="48" height="48" rx="11"/></clipPath>
+    <clipPath id="c4"><circle cx="188" cy="112" r="24"/></clipPath>
+    <clipPath id="r4"><rect x="228" y="88" width="48" height="48" rx="11"/></clipPath>
+  </defs>
+  <g clip-path="url(#c1)"><svg x="28" y="26" width="48" height="48" viewBox="0 0 108 108"><rect width="108" height="108" fill="#38231E"/><path fill="#F4E6C8" d="M46 30h16v5h-2v8c0 3 2 5 5 8 6 6 10 12 10 19v6c0 6-4 10-10 10H43c-6 0-10-4-10-10v-6c0-7 4-13 10-19 3-3 5-5 5-8v-8h-2z"/><path fill="#F0B43C" d="M70.5 22h7c1.933 0 3.5 1.567 3.5 3.5v7c0 1.933-1.567 3.5-3.5 3.5h-7c-1.933 0-3.5-1.567-3.5-3.5v-7c0-1.933 1.567-3.5 3.5-3.5z"/></svg></g>
+  <g clip-path="url(#r1)"><svg x="92" y="26" width="48" height="48" viewBox="0 0 108 108"><rect width="108" height="108" fill="#38231E"/><path fill="#F4E6C8" d="M46 30h16v5h-2v8c0 3 2 5 5 8 6 6 10 12 10 19v6c0 6-4 10-10 10H43c-6 0-10-4-10-10v-6c0-7 4-13 10-19 3-3 5-5 5-8v-8h-2z"/><path fill="#F0B43C" d="M70.5 22h7c1.933 0 3.5 1.567 3.5 3.5v7c0 1.933-1.567 3.5-3.5 3.5h-7c-1.933 0-3.5-1.567-3.5-3.5v-7c0-1.933 1.567-3.5 3.5-3.5z"/></svg></g>
+  <g clip-path="url(#c2)"><svg x="164" y="26" width="48" height="48" viewBox="0 0 108 108"><rect width="108" height="108" fill="#38231E"/><path fill="#FFFFFF" d="M46 30h16v5h-2v8c0 3 2 5 5 8 6 6 10 12 10 19v6c0 6-4 10-10 10H43c-6 0-10-4-10-10v-6c0-7 4-13 10-19 3-3 5-5 5-8v-8h-2z"/><path fill="#FFFFFF" d="M70.5 22h7c1.933 0 3.5 1.567 3.5 3.5v7c0 1.933-1.567 3.5-3.5 3.5h-7c-1.933 0-3.5-1.567-3.5-3.5v-7c0-1.933 1.567-3.5 3.5-3.5z"/></svg></g>
+  <g clip-path="url(#r2)"><svg x="228" y="26" width="48" height="48" viewBox="0 0 108 108"><rect width="108" height="108" fill="#38231E"/><path fill="#FFFFFF" d="M46 30h16v5h-2v8c0 3 2 5 5 8 6 6 10 12 10 19v6c0 6-4 10-10 10H43c-6 0-10-4-10-10v-6c0-7 4-13 10-19 3-3 5-5 5-8v-8h-2z"/><path fill="#FFFFFF" d="M70.5 22h7c1.933 0 3.5 1.567 3.5 3.5v7c0 1.933-1.567 3.5-3.5 3.5h-7c-1.933 0-3.5-1.567-3.5-3.5v-7c0-1.933 1.567-3.5 3.5-3.5z"/></svg></g>
+</svg>

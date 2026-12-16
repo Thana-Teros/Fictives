@@ -6,6 +6,8 @@ La version 0.1.0 reprend le module `Fictives/` du dépôt local PingTuck (ancien
 
 L’application présente deux onglets: **Notifications** conserve les scénarios historiques; **Notes** propose trois textes de démonstration courts, partageables via le sélecteur Android standard. Les seuls liens sont des URL `example.com` réservées à la démonstration. Depuis la 0.2.2, les onglets forment une barre verticale d’icônes. Le bouton à double flèche déplace cette barre à gauche ou à droite; le côté choisi est mémorisé sur l’appareil.
 
+L’icône de lancement est une fiole crème et un échantillon ambre sur fond cacao. Sa source vectorielle et ses couches exportées se trouvent dans `assets/launcher/`; les ressources adaptatives Android utilisent un canevas de 108 dp et gardent le motif dans la zone centrale de 66 dp.
+
 Depuis la racine de Fictives, activez le SDK Android, ADB et JDK 21 partagés dans la session PowerShell courante, puis compilez une copie de vérification:
 
 ```powershell
