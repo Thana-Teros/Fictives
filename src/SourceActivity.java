@@ -4,14 +4,26 @@ import android.Manifest;
 import android.app.*;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.*;
 
 public class SourceActivity extends Activity {
     private NotificationManager manager;
     private LinearLayout column;
     private TextView status;
+    private LinearLayout root;
+    private LinearLayout navigationRail;
+    private FrameLayout pages;
+    private ImageButton notificationsTab;
+    private ImageButton notesTab;
+    private ImageButton sideButton;
+    private View notificationPage;
+    private View notePage;
+    private boolean navigationOnRight;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -22,37 +34,87 @@ public class SourceActivity extends Activity {
         silent.setSound(null, null);
         manager.createNotificationChannel(silent);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.HORIZONTAL);
         root.setFitsSystemWindows(true);
-        LinearLayout tabs = new LinearLayout(this);
-        tabs.setOrientation(LinearLayout.HORIZONTAL);
-        Button notificationsTab = new Button(this);
-        notificationsTab.setText("Notifications");
-        Button notesTab = new Button(this);
-        notesTab.setText("Notes");
-        tabs.addView(notificationsTab, new LinearLayout.LayoutParams(0, -2, 1));
-        tabs.addView(notesTab, new LinearLayout.LayoutParams(0, -2, 1));
-        root.addView(tabs, new LinearLayout.LayoutParams(-1, -2));
-        android.widget.FrameLayout pages = new android.widget.FrameLayout(this);
-        root.addView(pages, new LinearLayout.LayoutParams(-1, 0, 1));
-        android.view.View notificationPage = buildNotificationsPage();
-        android.view.View notePage = buildNotesPage();
+        navigationOnRight = getPreferences(MODE_PRIVATE).getBoolean("navigationOnRight", false);
+        navigationRail = new LinearLayout(this);
+        navigationRail.setTag("navigation_rail");
+        navigationRail.setOrientation(LinearLayout.VERTICAL);
+        navigationRail.setGravity(Gravity.CENTER_HORIZONTAL);
+        navigationRail.setPadding(dp(4), dp(8), dp(4), dp(8));
+        navigationRail.setBackgroundColor(0xFFF2F2F2);
+        notificationsTab = navigationButton(R.drawable.ic_notifications, "Notifications");
+        notesTab = navigationButton(R.drawable.ic_notes, "Notes");
+        sideButton = navigationButton(R.drawable.ic_swap_sides, "");
+        navigationRail.addView(notificationsTab, new LinearLayout.LayoutParams(-1, dp(56)));
+        navigationRail.addView(notesTab, new LinearLayout.LayoutParams(-1, dp(56)));
+        View spacer = new View(this);
+        navigationRail.addView(spacer, new LinearLayout.LayoutParams(-1, 0, 1));
+        navigationRail.addView(sideButton, new LinearLayout.LayoutParams(-1, dp(56)));
+        pages = new FrameLayout(this);
+        pages.setTag("tab_pages");
+        notificationPage = buildNotificationsPage();
+        notePage = buildNotesPage();
         pages.addView(notificationPage);
         pages.addView(notePage);
-        notePage.setVisibility(android.view.View.GONE);
-        notificationsTab.setOnClickListener(v -> {
-            notificationPage.setVisibility(android.view.View.VISIBLE);
-            notePage.setVisibility(android.view.View.GONE);
+        notePage.setVisibility(View.GONE);
+        notificationsTab.setOnClickListener(v -> selectPage(false));
+        notesTab.setOnClickListener(v -> selectPage(true));
+        sideButton.setOnClickListener(v -> {
+            navigationOnRight = !navigationOnRight;
+            getPreferences(MODE_PRIVATE).edit().putBoolean("navigationOnRight", navigationOnRight).apply();
+            updateSideDescription();
+            arrangeNavigation();
         });
-        notesTab.setOnClickListener(v -> {
-            notificationPage.setVisibility(android.view.View.GONE);
-            notePage.setVisibility(android.view.View.VISIBLE);
-        });
+        updateSideDescription();
+        arrangeNavigation();
         setContentView(root);
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
+    }
+
+    private ImageButton navigationButton(int icon, String description) {
+        ImageButton button = new ImageButton(this);
+        button.setImageResource(icon);
+        button.setContentDescription(description);
+        button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        button.setPadding(dp(16), dp(16), dp(16), dp(16));
+        button.setBackgroundColor(Color.TRANSPARENT);
+        return button;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private void selectPage(boolean notes) {
+        notificationPage.setVisibility(notes ? View.GONE : View.VISIBLE);
+        notePage.setVisibility(notes ? View.VISIBLE : View.GONE);
+        int active = 0xFF0D47A1;
+        int inactive = 0xFF505050;
+        notificationsTab.setImageTintList(ColorStateList.valueOf(notes ? inactive : active));
+        notesTab.setImageTintList(ColorStateList.valueOf(notes ? active : inactive));
+        notificationsTab.setBackgroundColor(notes ? Color.TRANSPARENT : 0xFFDCEBFA);
+        notesTab.setBackgroundColor(notes ? 0xFFDCEBFA : Color.TRANSPARENT);
+    }
+
+    private void updateSideDescription() {
+        sideButton.setContentDescription(navigationOnRight ? "Placer le menu à gauche" : "Placer le menu à droite");
+    }
+
+    private void arrangeNavigation() {
+        root.removeAllViews();
+        int railWidth = dp(64);
+        if (navigationOnRight) {
+            root.addView(pages, new LinearLayout.LayoutParams(0, -1, 1));
+            root.addView(navigationRail, new LinearLayout.LayoutParams(railWidth, -1));
+        } else {
+            root.addView(navigationRail, new LinearLayout.LayoutParams(railWidth, -1));
+            root.addView(pages, new LinearLayout.LayoutParams(0, -1, 1));
+        }
+        selectPage(notePage.getVisibility() == View.VISIBLE);
     }
 
     private ScrollView page() {
