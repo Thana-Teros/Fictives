@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.RadioButton;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -80,5 +81,28 @@ public class FictivesTest {
         }
         assertEquals(1, alarms);
         assertEquals(1, summaries);
+    }
+
+    @Test public void noteShareUsesAndroidChooserAndPreservesTextAndLink() throws Exception {
+        button(source.getWindow().getDecorView(), "Notes").performClick();
+        button(source.getWindow().getDecorView(), "Partager").performClick();
+        Intent chooser = Shadows.shadowOf(source.getApplication()).getNextStartedActivity();
+        assertEquals(Intent.ACTION_CHOOSER, chooser.getAction());
+        Intent send = chooser.getParcelableExtra(Intent.EXTRA_INTENT);
+        assertEquals(Intent.ACTION_SEND, send.getAction());
+        assertEquals("text/plain", send.getType());
+        assertEquals("Bonjour !\nCafé, déjà prêt.\nÀ bientôt 👋", send.getStringExtra(Intent.EXTRA_TEXT));
+
+        for (int i = 0; i < 3; i++) {
+            RadioButton option = source.findViewById(100 + i);
+            option.performClick();
+            button(source.getWindow().getDecorView(), "Partager").performClick();
+            chooser = Shadows.shadowOf(source.getApplication()).getNextStartedActivity();
+            send = chooser.getParcelableExtra(Intent.EXTRA_INTENT);
+            String expected = i == 0 ? "Bonjour !\nCafé, déjà prêt.\nÀ bientôt 👋"
+                    : i == 1 ? "https://example.com/demo/note-42"
+                    : "Petit rappel :\nRendez-vous à 18 h 😊\nhttps://example.com/demo/lieu";
+            assertEquals(expected, send.getStringExtra(Intent.EXTRA_TEXT));
+        }
     }
 }

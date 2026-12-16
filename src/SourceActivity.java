@@ -5,6 +5,7 @@ import android.app.*;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.widget.*;
 
 public class SourceActivity extends Activity {
@@ -21,15 +22,54 @@ public class SourceActivity extends Activity {
         silent.setSound(null, null);
         manager.createNotificationChannel(silent);
 
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout tabs = new LinearLayout(this);
+        tabs.setOrientation(LinearLayout.HORIZONTAL);
+        Button notificationsTab = new Button(this);
+        notificationsTab.setText("Notifications");
+        Button notesTab = new Button(this);
+        notesTab.setText("Notes");
+        tabs.addView(notificationsTab, new LinearLayout.LayoutParams(0, -2, 1));
+        tabs.addView(notesTab, new LinearLayout.LayoutParams(0, -2, 1));
+        root.addView(tabs, new LinearLayout.LayoutParams(-1, -2));
+        android.widget.FrameLayout pages = new android.widget.FrameLayout(this);
+        root.addView(pages, new LinearLayout.LayoutParams(-1, 0, 1));
+        android.view.View notificationPage = buildNotificationsPage();
+        android.view.View notePage = buildNotesPage();
+        pages.addView(notificationPage);
+        pages.addView(notePage);
+        notePage.setVisibility(android.view.View.GONE);
+        notificationsTab.setOnClickListener(v -> {
+            notificationPage.setVisibility(android.view.View.VISIBLE);
+            notePage.setVisibility(android.view.View.GONE);
+        });
+        notesTab.setOnClickListener(v -> {
+            notificationPage.setVisibility(android.view.View.GONE);
+            notePage.setVisibility(android.view.View.VISIBLE);
+        });
+        setContentView(root);
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+    }
+
+    private ScrollView page() {
         ScrollView page = new ScrollView(this);
         page.setFitsSystemWindows(true);
         column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
-        column.setPadding(36, 72, 36, 60);
+        column.setPadding(36, 28, 36, 40);
         page.addView(column);
-        setContentView(page);
+        return page;
+    }
+
+    private android.view.View buildNotificationsPage() {
+        ScrollView page = page();
         status = new TextView(this);
         status.setTextSize(19);
+        status.setText(manager.areNotificationsEnabled() ? "Choisir une notification fictive"
+                : "Autorisez les notifications de Fictives pour le test.");
         column.addView(status);
         button("Colis 42 · son normal", 42, null);
         button("Livre 17 · silencieuse", 17, null);
@@ -52,8 +92,59 @@ public class SourceActivity extends Activity {
         finishTest.setText("Terminer la tâche persistante");
         finishTest.setOnClickListener(v -> manager.cancel(33));
         column.addView(finishTest);
-        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        return page;
+    }
+
+    private android.view.View buildNotesPage() {
+        ScrollView page = page();
+        TextView intro = new TextView(this);
+        intro.setText("Choisissez un exemple, puis partagez le texte préparé.");
+        intro.setTextSize(17);
+        column.addView(intro);
+        String[] examples = {
+                "Bonjour !\nCafé, déjà prêt.\nÀ bientôt 👋",
+                "https://example.com/demo/note-42",
+                "Petit rappel :\nRendez-vous à 18 h 😊\nhttps://example.com/demo/lieu"
+        };
+        RadioGroup choices = new RadioGroup(this);
+        choices.setOrientation(RadioGroup.VERTICAL);
+        String[] labels = {"Texte", "Lien de démonstration", "Texte et lien"};
+        for (int i = 0; i < labels.length; i++) {
+            RadioButton choice = new RadioButton(this);
+            choice.setText(labels[i]);
+            choice.setId(100 + i);
+            choices.addView(choice);
+        }
+        choices.check(100);
+        column.addView(choices);
+        TextView preview = new TextView(this);
+        preview.setTextSize(18);
+        preview.setPadding(20, 24, 20, 24);
+        preview.setGravity(Gravity.CENTER_VERTICAL);
+        preview.setText(examples[0]);
+        column.addView(preview);
+        choices.setOnCheckedChangeListener((group, checkedId) -> {
+            int index = Math.max(0, checkedId - 100);
+            preview.setText(examples[Math.min(index, examples.length - 1)]);
+        });
+        Button share = new Button(this);
+        share.setText("Partager");
+        share.setOnClickListener(v -> {
+            int index = Math.max(0, choices.getCheckedRadioButtonId() - 100);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT, examples[Math.min(index, examples.length - 1)]);
+            startActivity(Intent.createChooser(send, "Partager"));
+        });
+        column.addView(share);
+        return page;
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (status != null) {
+            status.setText(manager.areNotificationsEnabled() ? "Choisir une notification fictive"
+                    : "Autorisez les notifications de Fictives pour le test.");
         }
     }
 
@@ -79,12 +170,6 @@ public class SourceActivity extends Activity {
             manager.notify(id, n);
         }
         status.setText("Envoi demandé · " + label);
-    }
-
-    @Override protected void onResume() {
-        super.onResume();
-        status.setText(manager.areNotificationsEnabled() ? "Choisir une notification fictive"
-                : "Autorisez les notifications de Fictives pour le test.");
     }
 
     private void button(String label, int id, String category) {

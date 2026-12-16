@@ -1,8 +1,9 @@
 param([string]$Sdk=$env:ANDROID_HOME,[string]$Jdk=$env:JAVA_HOME)
 $ErrorActionPreference='Stop'
-if(!$Sdk){$Sdk=Join-Path $PSScriptRoot '..\PingTuck\.android-local'}
-if(!$Jdk){$Jdk=(Get-ChildItem (Join-Path $Sdk 'jdk-21*') -Directory | Select-Object -First 1).FullName}
-$Tools=Join-Path $Sdk 'android-16'; $Android=Join-Path $Sdk 'android-36\\android.jar'
+if(!$Sdk){throw 'Specify Android SDK with -Sdk or ANDROID_HOME.'}
+if(!$Jdk){throw 'Specify JDK 21 with -Jdk or JAVA_HOME.'}
+$Tools=Join-Path $Sdk 'build-tools\36.0.0'; $Android=Join-Path $Sdk 'platforms\android-36\android.jar'
+if(!(Test-Path $Android)){$Android=Join-Path $Sdk 'android-36\android.jar'; $Tools=Join-Path $Sdk 'android-16'}
 if(!(Test-Path $Android)){throw "android.jar introuvable: $Android"}
 function Run([string]$p,[string[]]$a){& $p @a;if($LASTEXITCODE -ne 0){throw "Échec $p ($LASTEXITCODE)"}}
 New-Item -ItemType Directory -Force build,apk | Out-Null
@@ -21,8 +22,3 @@ $apk=Join-Path $PSScriptRoot 'apk\Fictives-test.apk'
 Run (Join-Path $Jdk 'bin\java.exe') @('-jar',(Join-Path $Tools 'lib\apksigner.jar'),'sign','--ks',$key,'--ks-pass','pass:android','--v4-signing-enabled','false','--out',$apk,"$out\aligned.apk")
 Run (Join-Path $Jdk 'bin\java.exe') @('-jar',(Join-Path $Tools 'lib\apksigner.jar'),'verify','--verbose',$apk)
 Get-FileHash $apk -Algorithm SHA256
-
-
-
-
-

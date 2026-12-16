@@ -1,7 +1,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
     <modelVersion>4.0.0</modelVersion>
     <groupId>ch.local</groupId>
-    <artifactId>report-tests</artifactId>
+    <artifactId>fictives-tests</artifactId>
     <version>1</version>
     <repositories>
         <repository>
